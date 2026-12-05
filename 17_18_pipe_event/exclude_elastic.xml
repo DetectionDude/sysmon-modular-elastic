@@ -3,9 +3,14 @@
     <RuleGroup name="" groupRelation="or">
       <PipeEvent onmatch="exclude">
         <Image condition="is">C:\Program Files\Elastic\Endpoint\elastic-endpoint.exe</Image> <!--Elastic Defend-->
+        <!--Elastic Agent's agentbeat.exe (8.15 to 9.2) and elastic-otel-collector.exe (9.3 and later), in a versioned folder under data\-->
         <Rule groupRelation="and">
           <Image condition="begin with">C:\Program Files\Elastic\Agent\data\elastic-agent-</Image>
-          <Image condition="end with">\components\elastic-otel-collector.exe</Image>
+          <Image condition="end with">\agentbeat.exe</Image>
+        </Rule>
+        <Rule groupRelation="and">
+          <Image condition="begin with">C:\Program Files\Elastic\Agent\data\elastic-agent-</Image>
+          <Image condition="end with">\elastic-otel-collector.exe</Image>
         </Rule>
       </PipeEvent>
     </RuleGroup>
