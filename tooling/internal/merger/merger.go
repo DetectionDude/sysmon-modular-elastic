@@ -205,8 +205,16 @@ func FindRuleFiles(basePath string) ([]string, error) {
 		}
 		out = append(out, matches...)
 	}
-	sort.Strings(out)
+	sortRuleFiles(out)
 	return out, nil
+}
+func sortRuleFiles(paths []string) {
+	sort.Strings(paths)
+	sort.SliceStable(paths, func(i, j int) bool { return !isCatchAll(paths[i]) && isCatchAll(paths[j]) })
+}
+
+func isCatchAll(path string) bool {
+	return strings.EqualFold(filepath.Base(path), "include_all.xml")
 }
 
 func ResolveLists(basePath string, initial []string, includeList, excludeList string) ([]string, []string, error) {
@@ -281,7 +289,7 @@ func resolveEntry(basePath, entry string) ([]string, error) {
 		if err != nil {
 			return nil, err
 		}
-		sort.Strings(matches)
+		sortRuleFiles(matches)
 		return matches, nil
 	}
 	return []string{full}, nil
