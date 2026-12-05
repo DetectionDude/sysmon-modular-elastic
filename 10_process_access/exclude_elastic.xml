@@ -4,9 +4,15 @@
       <ProcessAccess onmatch="exclude">
         <SourceImage condition="contains all">C:\Program Files\Elastic\Agent\data\;\metricbeat.exe</SourceImage> <!--Very Noisy-->
         <SourceImage condition="is">C:\Program Files\Elastic\Endpoint\elastic-endpoint.exe</SourceImage> <!--Elastic Defend-->
+        <!--Elastic Agent collects process metrics through metricbeat.exe until 8.14, agentbeat.exe from 8.15 to 9.2,
+            and elastic-otel-collector.exe from 9.3, all in a versioned folder under data\-->
         <Rule groupRelation="and">
           <SourceImage condition="begin with">C:\Program Files\Elastic\Agent\data\elastic-agent-</SourceImage>
-          <SourceImage condition="end with">\components\elastic-otel-collector.exe</SourceImage>
+          <SourceImage condition="end with">\agentbeat.exe</SourceImage>
+        </Rule>
+        <Rule groupRelation="and">
+          <SourceImage condition="begin with">C:\Program Files\Elastic\Agent\data\elastic-agent-</SourceImage>
+          <SourceImage condition="end with">\elastic-otel-collector.exe</SourceImage>
         </Rule>
       </ProcessAccess>
     </RuleGroup>

@@ -2,12 +2,40 @@
   <EventFiltering>
     <RuleGroup name="" groupRelation="or">
       <NetworkConnect onmatch="exclude">
-        <Image condition="end with">winlogbeat.exe</Image> <!--Credit d4ph1l -->
-        <Image condition="end with">packetbeat.exe</Image>
+        <!--Winlogbeat and Packetbeat installed from the zip into the folder their install guides name-->
+        <Image condition="is">C:\Program Files\Winlogbeat\winlogbeat.exe</Image> <!--Credit d4ph1l -->
+        <Image condition="is">C:\Program Files\Packetbeat\packetbeat.exe</Image>
+        <!--Beats installed from the MSI, into a versioned folder such as C:\Program Files\Elastic\Beats\8.12.1\winlogbeat\-->
+        <Rule groupRelation="and">
+          <Image condition="begin with">C:\Program Files\Elastic\Beats\</Image>
+          <Image condition="end with">\winlogbeat.exe</Image>
+        </Rule>
+        <Rule groupRelation="and">
+          <Image condition="begin with">C:\Program Files\Elastic\Beats\</Image>
+          <Image condition="end with">\packetbeat.exe</Image>
+        </Rule>
         <Image condition="is">C:\Program Files\Elastic\Endpoint\elastic-endpoint.exe</Image> <!--Elastic Defend-->
+        <!--Elastic Agent runs its components from a versioned folder under data\. Its data goes out through
+            separate Beats until 8.14, agentbeat.exe from 8.15 to 9.2, and elastic-otel-collector.exe from 9.3-->
         <Rule groupRelation="and">
           <Image condition="begin with">C:\Program Files\Elastic\Agent\data\elastic-agent-</Image>
-          <Image condition="end with">\components\elastic-otel-collector.exe</Image>
+          <Image condition="end with">\filebeat.exe</Image>
+        </Rule>
+        <Rule groupRelation="and">
+          <Image condition="begin with">C:\Program Files\Elastic\Agent\data\elastic-agent-</Image>
+          <Image condition="end with">\metricbeat.exe</Image>
+        </Rule>
+        <Rule groupRelation="and">
+          <Image condition="begin with">C:\Program Files\Elastic\Agent\data\elastic-agent-</Image>
+          <Image condition="end with">\packetbeat.exe</Image>
+        </Rule>
+        <Rule groupRelation="and">
+          <Image condition="begin with">C:\Program Files\Elastic\Agent\data\elastic-agent-</Image>
+          <Image condition="end with">\agentbeat.exe</Image>
+        </Rule>
+        <Rule groupRelation="and">
+          <Image condition="begin with">C:\Program Files\Elastic\Agent\data\elastic-agent-</Image>
+          <Image condition="end with">\elastic-otel-collector.exe</Image>
         </Rule>
       </NetworkConnect>
     </RuleGroup>
