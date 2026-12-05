@@ -10,7 +10,7 @@ sysmon-modular merge [flags]
 
 `--path <file>`
 
-Adds an XML module. Repeat the flag to add more than one file. Relative paths are resolved below `--base-path` after list processing. When neither `--path` nor `--include-list` supplies input, the command discovers every `*.xml` file directly inside numbered directories below the base path.
+Adds an XML module. Repeat the flag to add more than one file. Relative paths are resolved below `--base-path` after list processing. When neither `--path` nor `--include-list` supplies input, the command discovers every `*.xml` file directly inside numbered directories below the base path. Discovered modules are merged in path order, except that every `include_all.xml` comes last. Such a module matches every event of its type, and Sysmon reports the name of the first rule that matches, so the catch-all must follow the rules whose names it would otherwise replace.
 
 `--base-path <directory>`
 
@@ -18,7 +18,7 @@ Sets the repository root used for automatic module discovery and relative module
 
 `--include-list <file>`
 
-Reads module selections from a newline-delimited text file. Supplying this flag replaces any files selected with `--path` or `--file-list`. Empty lines and lines beginning with `#` are ignored. Each entry may name a file or a directory relative to `--base-path`. A directory entry selects the XML files directly inside that directory.
+Reads module selections from a newline-delimited text file. Supplying this flag replaces any files selected with `--path` or `--file-list`. Empty lines and lines beginning with `#` are ignored. Each entry may name a file or a directory relative to `--base-path`. A directory entry selects the XML files directly inside that directory, in path order with `include_all.xml` last.
 
 `--exclude-list <file>`
 

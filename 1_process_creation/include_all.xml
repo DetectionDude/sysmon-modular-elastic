@@ -2,8 +2,9 @@
     <EventFiltering>
         <RuleGroup name="" groupRelation="or">
             <ProcessCreate onmatch="include">
-                <!-- Include All -->
-                <OriginalFileName condition="contains">\</OriginalFileName>
+                <!-- Include All: every image path contains a backslash. The merger places this module after the
+                     other modules, so a process that a more specific rule matches keeps that rule's name -->
+                <Image condition="contains">\</Image>
             </ProcessCreate>
         </RuleGroup>
     </EventFiltering>

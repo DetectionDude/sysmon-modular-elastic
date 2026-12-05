@@ -208,3 +208,51 @@ func TestResolveListsExclusionFromDiscoveredInputsIsNotAConflict(t *testing.T) {
 		t.Fatalf("ordinary exclusion should be silent: paths=%v warnings=%v", paths, warnings)
 	}
 }
+
+func TestCatchAllModulesMergeLast(t *testing.T) {
+	dir := t.TempDir()
+	events := filepath.Join(dir, "1_process_creation")
+	if err := os.Mkdir(events, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	modules := map[string]string{
+		"include_accessibility.xml": `<ParentImage name="technique_id=T1546.008" condition="image">sethc.exe</ParentImage>`,
+		"include_all.xml":           `<Image condition="contains">\</Image>`,
+		"include_shells.xml":        `<Image name="technique_id=T1059" condition="image">cmd.exe</Image>`,
+	}
+	for name, rule := range modules {
+		xml := `<Sysmon schemaversion="4.30"><EventFiltering><RuleGroup groupRelation="or"><ProcessCreate onmatch="include">` + rule + `</ProcessCreate></RuleGroup></EventFiltering></Sysmon>`
+		if err := os.WriteFile(filepath.Join(events, name), []byte(xml), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	list := filepath.Join(dir, "include.txt")
+	if err := os.WriteFile(list, []byte("1_process_creation\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	discovered, err := FindRuleFiles(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	listed, _, err := ResolveLists(dir, nil, list, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for source, paths := range map[string][]string{"discovery": discovered, "include list": listed} {
+		var names []string
+		for _, path := range paths {
+			names = append(names, filepath.Base(path))
+		}
+		if got := strings.Join(names, ","); got != "include_accessibility.xml,include_shells.xml,include_all.xml" {
+			t.Fatalf("%s: expected include_all.xml after the other modules, got %s", source, got)
+		}
+		result, err := Merge(paths, Options{})
+		if err != nil {
+			t.Fatal(err)
+		}
+		out := result.Document.String()
+		if strings.Index(out, `contains">\<`) < strings.Index(out, "cmd.exe") {
+			t.Fatalf("%s: expected the catch-all rule after the specific rules, got:\n%s", source, out)
+		}
+	}
+}
